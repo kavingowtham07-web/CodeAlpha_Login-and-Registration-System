@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login &amp; Registration System</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-text">
+        <p class="eyebrow">CodeAlpha C++ Task 2 &bull; Interactive Web Demo</p>
+        <h1>Login &amp; Registration System</h1>
+        <p class="subtitle">Validate inputs, prevent duplicate usernames, and store salted PBKDF2-SHA256 credentials locally in your browser.</p>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" id="btn-export-db" class="btn btn-secondary">Export users.db</button>
+        <button type="button" id="btn-clear-db" class="btn btn-danger-ghost">Reset Store</button>
+      </div>
+    </header>
+
+    <main class="layout-grid">
+      <!-- Auth Forms Column -->
+      <section class="workspace-col" aria-label="Authentication forms">
+        <div class="card auth-card">
+          <div class="tabs-bar" role="tablist" aria-label="Authentication mode">
+            <button type="button" role="tab" id="tab-register" class="tab-btn is-active" aria-selected="true" aria-controls="panel-register">Register</button>
+            <button type="button" role="tab" id="tab-login" class="tab-btn" aria-selected="false" aria-controls="panel-login">Login</button>
+            <button type="button" role="tab" id="tab-password" class="tab-btn" aria-selected="false" aria-controls="panel-password">Change Password</button>
+          </div>
+
+          <div id="status-banner" class="status-banner" role="status" aria-live="polite" hidden></div>
+
+          <!-- Registration Panel -->
+          <section id="panel-register" role="tabpanel" aria-labelledby="tab-register" class="tab-panel">
+            <div class="panel-header">
+              <h2>Create an Account</h2>
+              <span class="badge">PBKDF2-SHA256</span>
+            </div>
+
+            <form id="register-form" novalidate>
+              <div class="field">
+                <label for="reg-username">Username</label>
+                <span id="reg-username-hint" class="hint">
+                  3&ndash;24 characters; start with a letter or digit; letters, digits, <code>_</code>, <code>-</code>, <code>.</code> only.
+                </span>
+                <input
+                  type="text"
+                  id="reg-username"
+                  name="username"
+                  required
+                  minlength="3"
+                  maxlength="24"
+                  autocomplete="username"
+                  spellcheck="false"
+                  autocapitalize="none"
+                  autocorrect="off"
+                  enterkeyhint="next"
+                  pattern="[A-Za-z0-9][A-Za-z0-9_.\-]{1,22}[A-Za-z0-9_\-]"
+                  aria-describedby="reg-username-hint"
+                  data-error="reg-username-error"
+                >
+                <div id="reg-username-error" class="error-msg">
+                  <span role="img" aria-label="Error">&#10060;</span>
+                  <span class="error-text">Enter a valid 3&ndash;24 character username starting with a letter or digit.</span>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="reg-password">New Password</label>
+                <ul id="reg-password-rules" class="rules-list">
+                  <li data-rule="length">8&ndash;64 characters, no spaces</li>
+                  <li data-rule="upper">At least 1 uppercase letter (A&ndash;Z)</li>
+                  <li data-rule="lower">At least 1 lowercase letter (a&ndash;z)</li>
+                  <li data-rule="digit">At least 1 digit (0&ndash;9)</li>
+                  <li data-rule="special">At least 1 special character (!@#$%^&amp;*)</li>
+                </ul>
+                <div class="password-input-wrap">
+                  <input
+                    type="password"
+                    id="reg-password"
+                    name="new-password"
+                    required
+                    minlength="8"
+                    maxlength="64"
+                    autocomplete="new-password"
+                    enterkeyhint="done"
+                    pattern="(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[^A-Za-z0-9\s])\S{8,64}"
+                    aria-describedby="reg-password-rules"
+                    data-error="reg-password-error"
+                  >
+                  <button type="button" class="toggle-pw" data-target="reg-password" aria-pressed="false" aria-label="Show password">Show</button>
+                </div>
+                <div id="reg-password-error" class="error-msg">
+                  <span role="img" aria-label="Error">&#10060;</span>
+                  <span class="error-text">Password must meet all requirements listed above.</span>
+                </div>
+              </div>
+
+              <button type="submit" id="btn-register-submit" class="btn btn-primary btn-full">Create Account</button>
+            </form>
+          </section>
+
+          <!-- Login Panel -->
+          <section id="panel-login" role="tabpanel" aria-labelledby="tab-login" class="tab-panel" hidden>
+            <div class="panel-header">
+              <h2>Sign In</h2>
+              <span class="badge">Constant-Time Verify</span>
+            </div>
+
+            <form id="login-form" novalidate>
+              <div class="field">
+                <label for="login-username">Username</label>
+                <span id="login-username-hint" class="hint">Case-insensitive lookup against stored accounts.</span>
+                <input
+                  type="text"
+                  id="login-username"
+                  name="username"
+                  required
+                  autocomplete="username"
+                  spellcheck="false"
+                  autocapitalize="none"
+                  autocorrect="off"
+                  enterkeyhint="next"
+                  aria-describedby="login-username-hint"
+                  data-error="login-username-error"
+                >
+                <div id="login-username-error" class="error-msg">
+                  <span role="img" aria-label="Error">&#10060;</span>
+                  <span class="error-text">Please enter your username.</span>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="login-password">Password</label>
+                <div class="password-input-wrap">
+                  <input
+                    type="password"
+                    id="login-password"
+                    name="password"
+                    required
+                    autocomplete="current-password"
+                    enterkeyhint="done"
+                    data-error="login-password-error"
+                  >
+                  <button type="button" class="toggle-pw" data-target="login-password" aria-pressed="false" aria-label="Show password">Show</button>
+                </div>
+                <div id="login-password-error" class="error-msg">
+                  <span role="img" aria-label="Error">&#10060;</span>
+                  <span class="error-text">Please enter your password.</span>
+                </div>
+              </div>
+
+              <button type="submit" id="btn-login-submit" class="btn btn-primary btn-full">Sign In</button>
+            </form>
+          </section>
+
+          <!-- Change Password Panel -->
+          <section id="panel-password" role="tabpanel" aria-labelledby="tab-password" class="tab-panel" hidden>
+            <div class="panel-header">
+              <h2>Change Password</h2>
+              <span class="badge">Re-Salted Hash</span>
+            </div>
+
+            <form id="password-form" novalidate>
+              <div class="field">
+                <label for="chg-username">Username</label>
+                <input
+                  type="text"
+                  id="chg-username"
+                  name="username"
+                  required
+                  autocomplete="username"
+                  spellcheck="false"
+                  autocapitalize="none"
+                  autocorrect="off"
+                  enterkeyhint="next"
+                  data-error="chg-username-error"
+                >
+                <div id="chg-username-error" class="error-msg">
+                  <span role="img" aria-label="Error">&#10060;</span>
+                  <span class="error-text">Please enter your username.</span>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="chg-current-pw">Current Password</label>
+                <div class="password-input-wrap">
+                  <input
+                    type="password"
+                    id="chg-current-pw"
+                    name="current-password"
+                    required
+                    autocomplete="current-password"
+                    enterkeyhint="next"
+                    data-error="chg-current-error"
+                  >
+                  <button type="button" class="toggle-pw" data-target="chg-current-pw" aria-pressed="false" aria-label="Show password">Show</button>
+                </div>
+                <div id="chg-current-error" class="error-msg">
+                  <span role="img" aria-label="Error">&#10060;</span>
+                  <span class="error-text">Please enter your current password.</span>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="chg-new-pw">New Password</label>
+                <span id="chg-new-hint" class="hint">8&ndash;64 chars with uppercase, lowercase, digit, and special character.</span>
+                <div class="password-input-wrap">
+                  <input
+                    type="password"
+                    id="chg-new-pw"
+                    name="new-password"
+                    required
+                    minlength="8"
+                    maxlength="64"
+                    autocomplete="new-password"
+                    enterkeyhint="done"
+                    pattern="(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[^A-Za-z0-9\s])\S{8,64}"
+                    aria-describedby="chg-new-hint"
+                    data-error="chg-new-error"
+                  >
+                  <button type="button" class="toggle-pw" data-target="chg-new-pw" aria-pressed="false" aria-label="Show password">Show</button>
+                </div>
+                <div id="chg-new-error" class="error-msg">
+                  <span role="img" aria-label="Error">&#10060;</span>
+                  <span class="error-text">New password must meet all complexity requirements.</span>
+                </div>
+              </div>
+
+              <button type="submit" id="btn-change-submit" class="btn btn-primary btn-full">Update Password</button>
+            </form>
+          </section>
+        </div>
+      </section>
+
+      <!-- Session & Credential Store Sidebar -->
+      <aside class="summary-col" aria-label="Session and credential store">
+        <section class="card summary-card">
+          <div class="session-hero">
+            <span class="summary-label">Session Status</span>
+            <div id="session-state" class="session-readout" aria-live="polite">Signed out</div>
+            <p id="session-subtext" class="session-subtext">Register or sign in to authenticate an account.</p>
+            <button type="button" id="btn-logout" class="btn btn-secondary btn-sm" hidden>Sign Out</button>
+          </div>
+
+          <dl class="metrics-grid">
+            <div class="metric-box">
+              <dt>Registered Users</dt>
+              <dd id="metric-users">0</dd>
+            </div>
+            <div class="metric-box">
+              <dt>PBKDF2 Iterations</dt>
+              <dd>10,000</dd>
+            </div>
+          </dl>
+
+          <div class="store-section">
+            <div class="store-header">
+              <h3>Stored Credentials (<code>users.db</code>)</h3>
+              <span class="muted small">Salted hashes only</span>
+            </div>
+            <div id="users-list" class="users-list">
+              <p class="empty-cell">No users registered yet.</p>
+            </div>
+          </div>
+
+          <div class="log-section">
+            <h3>Activity Log</h3>
+            <ul id="activity-log" class="activity-log">
+              <li class="log-item muted">Ready. Waiting for registration or login.</li>
+            </ul>
+          </div>
+        </section>
+      </aside>
+    </main>
+  </div>
+</body>
+</html>

@@ -10,6 +10,13 @@ A console-based **Login and Registration System** written in C++17 for **CodeAlp
 - **Password Management & Availability Check**: Supports changing an existing user's password (after verifying current credentials) and checking username availability.
 - **Built-in Self-Test Suite (`--test`)**: Verifies SHA-256, HMAC-SHA256, PBKDF2-HMAC-SHA256 test vectors as well as registration, duplicate detection, login, and password update workflows.
 
+## Local Web Interface (`docs/`)
+
+In addition to the C++ console application (`main.cpp`), an interactive browser-based UI is included in [`docs/index.html`](docs/index.html):
+
+- Open `docs/index.html` directly in any browser or serve `docs/` locally (uses PBKDF2-HMAC-SHA256 + `localStorage`, and supports exporting `users.db` in the same format as the C++ app).
+- **GitHub Pages hosting**: in your GitHub repository **Settings → Pages**, select **Deploy from a branch** → `main` → `/docs`.
+
 ## Validation Rules
 
 - **Username**: `3–24` characters; starts with a letter or digit; allows letters, digits, `_`, `-`, and `.` (no whitespace, `|`, consecutive special characters, or trailing `.`).
