@@ -1,0 +1,9 @@
+*.exe
+*.out
+*.obj
+*.o
+login_system
+build/
+data/
+*.db
+test_*.db
